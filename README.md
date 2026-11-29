@@ -9,7 +9,7 @@ the game's own state.
 
 | version | release | detector | segmentation | notes |
 | --- | --- | --- | --- | --- |
-| v8 (current det) | [v8](https://github.com/mlgdoggynoob/showdown-vision-v6/releases/tag/v8) | YOLO26s, 29 classes, 1280 x 736 | use v6 seg | detector only, better small-shot recall; details below |
+| v8 (current det) | [v8](https://github.com/mlgdoggynoob/showdown-vision/releases/tag/v8) | YOLO26s, 29 classes, 1280 x 736 | use v6 seg | detector only, better small-shot recall; details below |
 | v6 (current seg) | [v6](https://github.com/mlgdoggynoob/showdown-vision/releases/tag/v6) | YOLO26s, 29 classes, 960 x 544 | MobileNetV3-L FPN, 19 classes, 480 x 288 | details below |
 
 Model files are on each version's release (too big for the repo itself). The files in this repo (`data.yaml`,
@@ -18,7 +18,7 @@ Model files are on each version's release (too big for the repo itself). The fil
 # v8 (detector only)
 
 `det_v8` is the v6 detector retrained at 1280 for better recall on small shots. Same 29 classes and the same class
-ids as v6 (`data.yaml` is unchanged). Segmentation stays v6. Files on the [v8 release](https://github.com/mlgdoggynoob/showdown-vision-v6/releases/tag/v8):
+ids as v6 (`data.yaml` is unchanged). Segmentation stays v6. Files on the [v8 release](https://github.com/mlgdoggynoob/showdown-vision/releases/tag/v8):
 
 | file | what |
 | --- | --- |
