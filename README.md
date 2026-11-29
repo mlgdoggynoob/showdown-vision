@@ -9,10 +9,32 @@ the game's own state.
 
 | version | release | detector | segmentation | notes |
 | --- | --- | --- | --- | --- |
-| v6 (current) | [v6](https://github.com/mlgdoggynoob/showdown-vision/releases/tag/v6) | YOLO26s, 29 classes, 960 x 544 | MobileNetV3-L FPN, 19 classes, 480 x 288 | details below |
+| v8 (current det) | [v8](https://github.com/mlgdoggynoob/showdown-vision-v6/releases/tag/v8) | YOLO26s, 29 classes, 1280 x 736 | use v6 seg | detector only, better small-shot recall; details below |
+| v6 (current seg) | [v6](https://github.com/mlgdoggynoob/showdown-vision/releases/tag/v6) | YOLO26s, 29 classes, 960 x 544 | MobileNetV3-L FPN, 19 classes, 480 x 288 | details below |
 
 Model files are on each version's release (too big for the repo itself). The files in this repo (`data.yaml`,
 `seg_names.txt`, `seg_iou.txt`, `reference_inference_live_run.py`) describe the current version.
+
+# v8 (detector only)
+
+`det_v8` is the v6 detector retrained at 1280 for better recall on small shots. Same 29 classes and the same class
+ids as v6 (`data.yaml` is unchanged). Segmentation stays v6. Files on the [v8 release](https://github.com/mlgdoggynoob/showdown-vision-v6/releases/tag/v8):
+
+| file | what |
+| --- | --- |
+| `det_v8.onnx` | entity detector, YOLO26s (Ultralytics 8.4), fine-tuned from det_v6 for 3 epochs at imgsz 1280 |
+| `det_v8.pt` | the same weights for Ultralytics |
+
+## Detector (`det_v8.onnx`)
+- Input `images` 1 x 3 x 736 x 1280, RGB, /255. Letterbox = the frame resized to 1280 x 720 with 8 rows of grey (114)
+  above and below. Feed it the full-size frame (for example 1920 x 1080 resized down), not an upscaled 960 x 540.
+- Output `output0` 1 x 33 x 19320 = cx, cy, w, h + 29 class scores, **no NMS in the graph**. Decode as v6:
+  best class per column, conf >= 0.3, NMS per class at IoU 0.6, subtract 8 px from y, then scale to your frame size.
+- Val: precision .939, recall .895, mAP50 .919, mAP50-95 .843 (v6: mAP50 .914, mAP50-95 .814).
+- Live frames (two recorded live runs): the player's own box is found in 94.7 % of frames vs 89.4 % for det_v6.
+- Per-class miss rate is lower than v6 for most classes (for example .079 -> .038, .241 -> .151, .527 -> .413);
+  a few are slightly worse (.449 -> .475, .263 -> .288).
+- Speed on an RX 7900 XT with DirectML: about 5 ms per run, about 16 ms per call with pre/post-processing.
 
 # v6
 
